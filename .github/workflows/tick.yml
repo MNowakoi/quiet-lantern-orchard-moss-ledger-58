@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "37 3 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [run.txt]
 permissions:
   contents: write
 concurrency: tick
