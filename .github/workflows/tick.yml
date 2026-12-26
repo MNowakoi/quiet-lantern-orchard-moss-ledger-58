@@ -1,0 +1,32 @@
+name: tick
+on:
+  schedule:
+    - cron: "37 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tick
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography
+      - id: tick
+        run: python tick.py
+        env:
+          LEDGER_KEY: ${{ secrets.LEDGER_KEY }}
+      - name: save
+        if: always()
+        run: |
+          git config user.name ledger
+          git config user.email ledger@localhost
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -q -m "update"
+          for i in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+          exit 1
